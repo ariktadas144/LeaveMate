@@ -21,9 +21,18 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'LeaveMate API is running' });
 });
 
-// 404 handler
-app.use((req, res) => {
-  res.status(404).json({ success: false, message: 'Route not found' });
+// Serve frontend in production (Single-Service Deployment)
+const path = require('path');
+app.use(express.static(path.join(__dirname, '../../frontend/dist')));
+
+// Any unhandled generic route gets the Vue frontend app
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, '../../frontend/dist/index.html'));
+});
+
+// 404 API handler (only hits if it was an /api route that didn't match)
+app.use('/api/*', (req, res) => {
+  res.status(404).json({ success: false, message: 'API Route not found' });
 });
 
 // Global error handler
